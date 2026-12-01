@@ -9,12 +9,12 @@ def get_config() -> dict:
     configs: List[Any] = []
     modified_config = {}
 
-    for conifg_location_name in ["PIPELINE_CONFIG_LOCATION", "MASTER_CONFIG_LOCATION"]:
-        config_location = os.environ.get(conifg_location_name)
+    for config_location_name in ["PIPELINE_CONFIG_LOCATION", "MASTER_CONFIG_LOCATION"]:
+        config_location = os.environ.get(config_location_name)
         if config_location is None:
             configs.append({})
             print(
-                f"WARNING: {conifg_location_name} environment variable should be set to "
+                f"WARNING: {config_location_name} environment variable should be set to "
                 "the config file path or passed to `run_from_config`."
                 " An empty dictionary will be used by default for this run."
             )  # functional
