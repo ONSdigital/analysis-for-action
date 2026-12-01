@@ -1,0 +1,4 @@
+PyYAML==5.4.1
+pandas==1.1.5
+openpyxl==3.0.9
+mimesis==4.1.3
