@@ -1,4 +1,3 @@
-# This file is an example of the original requirements.txt used in the CIS Households project.
 PyYAML==5.4.1
 pandas==1.1.5
 openpyxl==3.0.9
