@@ -1,3 +1,16 @@
+This repository showcases legacy statistical code into a Reproducible Analytical Pipeline (RAP). It was originally used as the data engineering pipeline for the Office for National Statistics' (ONS) COVID-19 and Respiratory Infections Survey (CRIS).
+
+Although this version is no longer in use, it remains a valuable example of how to modernise existing codebases using RAP principles.
+
+This repository is intended as a learning resource and should be used in conjunction with the Analysis for Action: CIS Households RAP learning resource.
+
+> An edited version of the original README is included below. It has been simplified and shortened to focus on key concepts.
+**Please note: This codebase is not functional and is provided for demonstration purposes only.**
+
+The Original README follows below.
+
+---
+
 <img src="https://github.com/datasciencecampus/awesome-campus/blob/master/ons_logo.png">
 
 ![Python Version](https://img.shields.io/badge/Python-3.6.8-blue.svg)
@@ -5,9 +18,6 @@
 [![black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/ambv/black)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
 [![status: active](https://github.com/GIScience/badges/raw/master/status/active.svg)](https://github.com/GIScience/badges#active)
-
-> An edited version of the original README is included below. It has been simplified and shortened to focus on key concepts.
-**Please note: This codebase is not functional and is provided for demonstration purposes only.**
 
 # CIS Households
 
