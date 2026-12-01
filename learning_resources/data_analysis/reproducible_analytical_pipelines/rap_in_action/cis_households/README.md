@@ -1,4 +1,4 @@
-This repository showcases the COVID-19 and Respiratory Infections Survey (CRIS) data engineering pipeline created by the Office for National Statistics' (ONS). This pipeline is no longer in use and is provided for reference purposes only.
+This repository showcases the COVID-19 and Respiratory Infections Survey (CRIS) data engineering pipeline created by the Office for National Statistics (ONS). This pipeline is no longer in use and is provided for reference purposes only.
 
 Although this version is no longer in use, it remains a valuable example of how to modernise existing codebases using RAP principles.
 
