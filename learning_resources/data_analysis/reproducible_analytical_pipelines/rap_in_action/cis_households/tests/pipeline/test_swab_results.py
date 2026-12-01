@@ -1,5 +1,5 @@
 """
-This file is based on the original test for the fix_timestamps function in the cishouseholds
+This file is based on the original test for processed swab results in the cishouseholds
 pipeline. These tests are provided as an example and will not pass without the appropriate
 setup and dependencies.
 """
