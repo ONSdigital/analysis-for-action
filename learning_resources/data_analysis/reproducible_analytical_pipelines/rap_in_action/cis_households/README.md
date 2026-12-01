@@ -7,8 +7,6 @@ This repository is intended as a learning resource and should be used in conjunc
 > An edited version of the original README is included below. It has been simplified and shortened to focus on key concepts.
 **Please note: This codebase is not functional and is provided for demonstration purposes only.**
 
-The Original README follows below.
-
 ---
 
 <img src="https://github.com/datasciencecampus/awesome-campus/blob/master/ons_logo.png">
