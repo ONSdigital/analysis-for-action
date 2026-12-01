@@ -28,7 +28,7 @@ The cost of their easy to use interface and flexibility is increased difficulty 
 Do not use spreadsheets for storage of data (or statistics production and modelling processes).
 Using spreadsheets to store data introduces problems like these:
 
-* Lack of audibility - changes to data are not recorded.
+* Lack of auditability - changes to data are not recorded.
 * Multiple users can't work with a single spreadsheet file at once, or risk complex versioning clashes which can be hard to resolve.
 * They are error prone and have no built in quality assurance.
 * Large files become cumbersome.
@@ -36,7 +36,7 @@ Using spreadsheets to store data introduces problems like these:
   * Converting dates to a different datetime format.
   * Converting numbers or text that resemble dates to dates.
 
-Stories of spreadsheet errors have been reported globally across academia, healthcare, police force, government and private organisations [1]. This illustrates the risks associated with spreadsheet used, and how these problems are more common than you might think.
+Stories of spreadsheet errors have been reported globally across academia, healthcare, police forces, government and private organisations [1]. This illustrates the risks associated with spreadsheet use, and how these problems are more common than you might think.
 
 ### Databases
 
@@ -117,7 +117,7 @@ You cannot rely on owners of data to provide historical versions of their data.
 
 As an analyst, it is your responsibility to ensure you identify the exact data that you have used.
 
-You should version and document all changes to the data that you use whether using a primary or secondary data source,.
+You should version and document all changes to the data that you use whether using a primary or secondary data source.
 You should include the reason why the version has changed in documentation for data versions.
 For example, if an open data source has been recollected, revisions have been made to existing data, or part of the data has been removed.
 
