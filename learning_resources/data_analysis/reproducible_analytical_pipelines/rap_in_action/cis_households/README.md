@@ -1,4 +1,4 @@
-This repository showcases legacy statistical code into a Reproducible Analytical Pipeline (RAP). It was originally used as the data engineering pipeline for the Office for National Statistics' (ONS) COVID-19 and Respiratory Infections Survey (CRIS).
+This repository showcases the COVID-19 and Respiratory Infections Survey (CRIS) data engineering pipeline created by the Office for National Statistics' (ONS). This pipeline is no longer in use and is provided for reference purposes only.
 
 Although this version is no longer in use, it remains a valuable example of how to modernise existing codebases using RAP principles.
 
@@ -17,7 +17,7 @@ The Original README follows below.
 [![PySpark version](https://img.shields.io/badge/PySpark-2.4-blue)](https://spark.apache.org/docs/latest/api/python/)
 [![black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/ambv/black)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://github.com/pre-commit/pre-commit)
-[![status: active](https://github.com/GIScience/badges/raw/master/status/active.svg)](https://github.com/GIScience/badges#active)
+[![status: archive](https://github.com/GIScience/badges/raw/master/status/archive.svg)](https://github.com/GIScience/badges#archive)
 
 # CIS Households
 
