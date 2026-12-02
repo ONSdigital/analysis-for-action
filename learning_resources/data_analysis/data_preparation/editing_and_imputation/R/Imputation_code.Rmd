@@ -39,25 +39,24 @@ library(here)
 # Load in data
 # Use here::here() to construct paths, do not setwd()
 here::here()
-clean_survey_data <- read_csv(here::here("Data","cleaned_data.csv"))
-
+clean_survey_data <- read_csv(here::here("Data", "cleaned_data.csv"))
 ```
 
 # Model-based imputation
 
-Model-based imputation is the approximation of missing values using assumptions about the distribution of the data, 
-which includes mean and median imputation. Or using assumptions about the relationship between variables or units, 
+Model-based imputation is the approximation of missing values using assumptions about the distribution of the data,
+which includes mean and median imputation. Or using assumptions about the relationship between variables or units,
 which includes ratio and regression imputation.
 
-This code will cover one of the most common model-based imputation methods  - mean imputation. 
+This code will cover one of the most common model-based imputation methods  - mean imputation.
 
 ## Mean imputation
 
-In this section, the `mice` package will be use to impute the missing values in the `clean_survey_data`. 
-Mice stand for Multivariate Imputation via Chained Equations and it is one of the commonly used packages by R users. 
+In this section, the `mice` package will be use to impute the missing values in the `clean_survey_data`.
+Mice stand for Multivariate Imputation via Chained Equations and it is one of the commonly used packages by R users.
 While the MICE package is able to perform multiple imputation, here we only want to use single imputation, therefore m will be set to 1.
 
-MICE assumes that the missing data are Missing at Random (MAR), which means that the probability that a value is missing depends only on the observed value and can be predicted using them. 
+MICE assumes that the missing data are Missing at Random (MAR), which means that the probability that a value is missing depends only on the observed value and can be predicted using them.
 It imputes data on a variable by variable basis by specifying an imputation model per variable.
 
 ```{r}
@@ -70,12 +69,12 @@ age_imputed <- ifelse(is.na(clean_survey_data$age), TRUE, FALSE)
 # Perform mean imputation using MICE
 # method used is "mean" and m = 1 means single imputation
 # maxit is a scalar giving the number of iterations (default is 5)
-mean_impute <- mice(clean_survey_data, method = 'mean', m = 1, maxit = 1)
+mean_impute <- mice(clean_survey_data, method = "mean", m = 1, maxit = 1)
 ```
 
 The mice package imputes the missing values in all variables. However in this case, “mean” imputation can only be used for numerical data, therefore the package has only imputed numerical variables, in this case 'age' and 'hours_worked_away_7d'.
 
-You can use other imputation methods by running the methods(mice) command which gives a list of the available imputation methods. 
+You can use other imputation methods by running the methods(mice) command which gives a list of the available imputation methods.
 
 Next, look at the missing value and their corresponding imputed values:
 
@@ -90,7 +89,7 @@ Now using the complete() function, the missing values will be replaced with the 
 
 ```{r}
 # Store imputed data using complete() function
-mean_data <- mice::complete(mean_impute) 
+mean_data <- mice::complete(mean_impute)
 
 # Add the imputation flags
 mean_data$age_imputed <- age_imputed
@@ -154,7 +153,7 @@ hours_worked_away_7d_flag <- ifelse(is.na(employed_data$hours_worked_away_7d), T
 # method used is "norm.predict"
 # m = 1 means single imputation
 
-deter_reg_impute <- mice::mice(employed_data, method = "norm.predict", m = 1) 
+deter_reg_impute <- mice::mice(employed_data, method = "norm.predict", m = 1)
 ```
 
 The variables that have been imputed are age and hours_worked_away_7d
@@ -172,18 +171,17 @@ deter_reg_data$hours_worked_away_7d_flag <- hours_worked_away_7d_flag
 As the code has not specifically stated any predictor variables, mice creates a predictor matrix and uses the variables available to predict the target variable(s), excluding the variable from predicting itself. The predictor matrix controls this: 1 means a variable is used as a predictor and 0 means it is not.
 
 ```{r}
-
 # See what variables are being used as predictors
 deter_reg_impute$predictorMatrix
 ```
-For example, here you can see that mice is using age, sex, region and days_unable_28d to impute hours_worked_away_7d. 
+For example, here you can see that mice is using age, sex, region and days_unable_28d to impute hours_worked_away_7d.
 You can explicitly modify this matrix to specify which variables should be used as predictors.
 
 ```{r}
 pred <- mice::make.predictorMatrix(employed_data)
 
 # Don't use any predictors initially
-pred[,] <- 0
+pred[, ] <- 0
 
 # Use age and sex to predict hours worked
 pred[
@@ -217,7 +215,7 @@ sto_reg_impute <- mice::mice(employed_data, method = "norm.nob", m = 1)
 ```{r}
 # Store data
 
-sto_reg_data <- mice::complete(sto_reg_impute) 
+sto_reg_data <- mice::complete(sto_reg_impute)
 ```
 
 
@@ -227,44 +225,48 @@ Now, you can compare graphically check how well the missing data imputations wor
 # Graphical comparison of deterministic and stochastic regression imputation
 # Both plots in one graphic
 
-par(mfrow = c(1, 2)) 
+par(mfrow = c(1, 2))
 
 # Deterministic regression imputation plot
 # Plot of observed values
 
 plot(employed_data$age[!is.na(employed_data$hours_worked_away_7d)],
-     deter_reg_data$hours_worked_away_7d[!is.na(employed_data$hours_worked_away_7d)],
-     main = "Deterministic Regression",
-     xlab = "Age", ylab = "Hours worked away from home last week")
+  deter_reg_data$hours_worked_away_7d[!is.na(employed_data$hours_worked_away_7d)],
+  main = "Deterministic Regression",
+  xlab = "Age", ylab = "Hours worked away from home last week"
+)
 
-# Plot of imputed values         
+# Plot of imputed values
 
 points(employed_data$age[is.na(employed_data$hours_worked_away_7d)],
-         deter_reg_data$hours_worked_away_7d[is.na(employed_data$hours_worked_away_7d)],
-        col = "red")
+  deter_reg_data$hours_worked_away_7d[is.na(employed_data$hours_worked_away_7d)],
+  col = "red"
+)
 
 # Regression slope
 
-abline(lm(hours_worked_away_7d ~ age, deter_reg_data), col = "#1b98e0", lwd = 1.5) 
+abline(lm(hours_worked_away_7d ~ age, deter_reg_data), col = "#1b98e0", lwd = 1.5)
 
 
 # Stochastic regression imputation
 # Plot of observed values
 
-plot(employed_data$age[!is.na(employed_data$hours_worked_away_7d)], 
-     sto_reg_data$hours_worked_away_7d[!is.na(employed_data$hours_worked_away_7d)],
-     main = "Stochastic Regression",
-     xlab = "Age", ylab = "Hours worked away from home last week")
+plot(employed_data$age[!is.na(employed_data$hours_worked_away_7d)],
+  sto_reg_data$hours_worked_away_7d[!is.na(employed_data$hours_worked_away_7d)],
+  main = "Stochastic Regression",
+  xlab = "Age", ylab = "Hours worked away from home last week"
+)
 
 # Plot of imputed values
 
 points(employed_data$age[is.na(employed_data$hours_worked_away_7d)],
-       sto_reg_data$hours_worked_away_7d[is.na(employed_data$hours_worked_away_7d)],     
-       col = "red")
+  sto_reg_data$hours_worked_away_7d[is.na(employed_data$hours_worked_away_7d)],
+  col = "red"
+)
 
 # Regression slope
 
-abline(lm(hours_worked_away_7d ~ age, sto_reg_data), col = "#1b98e0", lwd = 1.5) 
+abline(lm(hours_worked_away_7d ~ age, sto_reg_data), col = "#1b98e0", lwd = 1.5)
 ```
 In these graphs, the black points are observed values, whereas the imputed values are represented by red points. The graph visualises the main drawback of deterministic regression imputation, which is that the imputed values (red bubbles) are very close to the regression slope (blue line).
 
@@ -284,32 +286,29 @@ In random hot deck imputation, imputation classes (also known as donor pools or 
 ```{r}
 # Create a shorter data with 10 rows and all columns
 
-shorter_data <- clean_survey_data[1:10,]
+shorter_data <- clean_survey_data[1:10, ]
 
 # Display the results
 
 shorter_data
-
 ```
 
 
-Here, this example will make the imputation classes by age groups. This is only an example due to the small dataset size, however real world imputation classes can use multiple domain variables to create imputation classes, for example age group AND sex AND general health. 
+Here, this example will make the imputation classes by age groups. This is only an example due to the small dataset size, however real world imputation classes can use multiple domain variables to create imputation classes, for example age group AND sex AND general health.
 
 The code will impute the missing value in the vaccination_status variable for person number 7 (the recipient) using the matching variable age_group.
 
 ```{r}
-
 # Define age_group variable
 shorter_data <- shorter_data |>
   mutate(age_group = case_when(
-      age >= 18 & age <= 34 ~ "18-34",
-      age >= 35 & age <= 49 ~ "35-49",
-      age >= 50 & age <= 64 ~ "50-64",
-      age >= 65 & age <= 79 ~ "65-79",
-      age >= 80             ~ "80+",
-      TRUE                  ~ NA_character_
-    )
-  )
+    age >= 18 & age <= 34 ~ "18-34",
+    age >= 35 & age <= 49 ~ "35-49",
+    age >= 50 & age <= 64 ~ "50-64",
+    age >= 65 & age <= 79 ~ "65-79",
+    age >= 80 ~ "80+",
+    TRUE ~ NA_character_
+  ))
 
 # Set seed to ensure same results
 set.seed(1)
@@ -318,8 +317,7 @@ set.seed(1)
 # variable equal to the variable you want to impute
 # domain_var is the variable for building domains and impute within these domains
 
-VIM::hotdeck(data = shorter_data, variable = "vaccination_status", domain_var = "age_group" )
-
+VIM::hotdeck(data = shorter_data, variable = "vaccination_status", domain_var = "age_group")
 ```
 
 So the value for vaccination can be  “1 dose” or "2 doses” since the donors are the second, fifth and eight person (because they are in the age group 50-64). Since this is a random hot deck imputation that means the donor is randomly selected so the imputed value can be either value.
@@ -350,9 +348,10 @@ set.seed(1)
 # domain_var is the matching variable
 # ord_var is the variable for sorting the data set before imputation
 
-print(VIM::hotdeck(data = shorter_data, variable = "vaccination_status", domain_var =  "age_group", 
-             ord_var = "general_health"))
-
+print(VIM::hotdeck(
+  data = shorter_data, variable = "vaccination_status", domain_var = "age_group",
+  ord_var = "general_health"
+))
 ```
 This time, the imputed value for the `vaccination_status` variable is "1 dose" because when the data is ordered by `general_health` variable, the structure of the data looks like this:
 
@@ -381,13 +380,15 @@ An extension of this concept is k-nearest neighbours imputation which is based o
 # Set seed to ensure same results
 set.seed(1)
 
-# Using KNN function in VIM package 
+# Using KNN function in VIM package
 # k is the number of nearest neighbour donors used (k = 1 is Nearest Neighbour imputation)
 # dist_var takes the variables to be used for distance calculation
 # For this example, the distance variables have been selected for demonstration purposes. In practice, the choice should be informed by relationships within the data, selecting variables that are relevant to the variable being imputed.
 
-knn_imputation <- VIM::kNN(data = clean_survey_data, variable = "general_health", k = 4,
-                           dist_var = c("sex","employment_status", "days_unable_28d"))
+knn_imputation <- VIM::kNN(
+  data = clean_survey_data, variable = "general_health", k = 4,
+  dist_var = c("sex", "employment_status", "days_unable_28d")
+)
 
 # Display results
 
@@ -395,9 +396,9 @@ head(x = knn_imputation)
 ```
 
 The imputed value for general_health is chosen randomly using 4 closest donors.
-This is a very simple example of imputing using K Nearest Neighbours. Below, more detail is given on how custom functions may be created in order to conduct this and other imputation methods. 
+This is a very simple example of imputing using K Nearest Neighbours. Below, more detail is given on how custom functions may be created in order to conduct this and other imputation methods.
 
-### Exercise 
+### Exercise
 
 Impute the missing value in the hours_worked_away_7d variable for the fifth person using K-Nearest Neighbours. Because all of the missing hours_worked_away_7d values in the dataset are among employed people, restrict the donor pool first to employed respondents only. Then use the 5 closest donors for kNN, and use days_unable_28d, sex and employment_status as distance variables.
 
@@ -413,7 +414,6 @@ The following examples demonstrate how some of the methods introduced above coul
 ## Mean imputation
 
 ```{r}
-
 #' Mean Imputation
 #'
 #' Performs mean imputation on one or more numeric variables.
@@ -424,7 +424,7 @@ The following examples demonstrate how some of the methods introduced above coul
 #'   variables to impute.
 #'
 #' @return A data frame containing the imputed values and an imputation
-#'   flag. 
+#'   flag.
 #'
 #' @examples
 #' mean_data <- mean_impute(
@@ -432,45 +432,37 @@ The following examples demonstrate how some of the methods introduced above coul
 #'   variables = c("age", "days_unable_28d")
 #' )
 #'
-
 mean_impute <- function(df, variables) {
-  
   for (variable in variables) {
-    
     # Convert to numeric
     df[[variable]] <- as.numeric(df[[variable]])
-    
+
     # Create an imputation flag
     df[[paste0(variable, "_imputed")]] <- is.na(df[[variable]])
-    
+
     # Calculate the mean of observed values
     mean_value <- mean(df[[variable]], na.rm = TRUE)
-    
+
     # Replace missing values with the mean
     df[[variable]][is.na(df[[variable]])] <- mean_value
   }
-  
-  return(df)
-  
-}
 
+  return(df)
+}
 ```
 
 Now this function can be used to find the mean for variables in the dataset.
 
 ```{r}
-
 # Use the function to find the mean for age and hours_worked_away_7d
 
 mean_data_custom <- mean_impute(clean_survey_data, c("age", "hours_worked_away_7d"))
-
 ```
 
 
 ## Regression imputation
 
 ```{r}
-
 #' Regression Imputation
 #'
 #' Imputes missing values using deterministic or stochastic linear regression
@@ -497,11 +489,10 @@ reg_impute <- function(
   predictor_variables,
   stochastic = FALSE
 ) {
-  
   # Create imputation flag
   flag_name <- paste0(variable_to_impute, "_imputed")
   df[[flag_name]] <- is.na(df[[variable_to_impute]])
-  
+
   # Create regression formula
   formula <- as.formula(
     paste(
@@ -510,28 +501,27 @@ reg_impute <- function(
       paste(predictor_variables, collapse = " + ")
     )
   )
-  
+
   # Fit linear regression model using observed values
   model <- lm(
     formula,
     data = df
   )
-  
+
   # Identify rows that need imputing
   missing_rows <- is.na(df[[variable_to_impute]])
-  
+
   # Predict values for the missing cases
   predicted_values <- predict(
     model,
     newdata = df[missing_rows, ]
   )
-  
+
   # If stochastic imputation is selected
   if (stochastic) {
-    
     # Get residuals from the regression model
     residuals <- residuals(model)
-    
+
     # Add a randomly selected residual to each prediction
     predicted_values <- predicted_values +
       sample(
@@ -540,13 +530,13 @@ reg_impute <- function(
         replace = TRUE
       )
   }
-    
+
   # Prevent negative imputed values
   predicted_values[predicted_values < 0] <- 0
-  
+
   # Replace missing values with predicted values
   df[[variable_to_impute]][missing_rows] <- predicted_values
-  
+
   # Return completed dataset
   return(df)
 }
@@ -555,8 +545,6 @@ reg_impute <- function(
 
 Now this function can be used to impute for missing variables in the dataset. Below, `hours_worked_away_7d` will be imputed using `age` and `sex` as predictor variables.
 ```{r}
-
-
 # Run deterministic imputation on employed_data
 deter_reg_data_custom <- reg_impute(
   df = employed_data,
@@ -577,7 +565,6 @@ sto_reg_data_custom <- reg_impute(
   ),
   stochastic = TRUE
 )
-
 ```
 
 
@@ -586,7 +573,6 @@ sto_reg_data_custom <- reg_impute(
 ## KNN imputation
 
 ```{r}
-
 #' K-Nearest Neighbour Imputation
 #'
 #' Imputes missing values using K-nearest neighbour (KNN) imputation
@@ -607,34 +593,30 @@ sto_reg_data_custom <- reg_impute(
 #'   k = 5
 #' )
 #'
-
 knn_impute <- function(
   df,
   variables_to_impute,
   distance_variables,
   k = 5
 ) {
-  
-  
   # Check that all specified variables exist
   required_variables <- unique(
     c(variables_to_impute, distance_variables)
   )
-  
+
   missing_variables <- setdiff(required_variables, names(df))
-  
+
   if (length(missing_variables) > 0) {
     stop(
       "These variables were not found in the data: ",
       paste(missing_variables, collapse = ", ")
     )
   }
-  
+
   # Loop through variables being imputed
   for (variable in variables_to_impute) {
-    
     # Create imputation flag: TRUE = imputed, FALSE = observed
-    df[[paste0(variable, "_imputed")]] <- 
+    df[[paste0(variable, "_imputed")]] <-
       is.na(df[[variable]])
   }
 
@@ -642,9 +624,9 @@ knn_impute <- function(
   knn_variables <- unique(
     c(variables_to_impute, distance_variables)
   )
-  
+
   knn_data <- df[knn_variables]
-  
+
   # Carry out KNN imputation
   imputed_values <- VIM::kNN(
     knn_data,
@@ -653,27 +635,25 @@ knn_impute <- function(
     k = k,
     imp_var = FALSE
   )
-  
+
   # Copy the imputed variables back into the full dataset
-  df[variables_to_impute] <- 
+  df[variables_to_impute] <-
     imputed_values[variables_to_impute]
-  
+
   # Return the completed dataset
   return(df)
 }
-
 ```
 
 
-Now using this function, impute hours_worked_away_7d using age and sex. As hours_worked_away_7d is only missing for employed individuals, the code subsets by this first. 
+Now using this function, impute hours_worked_away_7d using age and sex. As hours_worked_away_7d is only missing for employed individuals, the code subsets by this first.
 
 ```{r}
-
 knn_data_custom <- clean_survey_data
 
 # Keep only employed people
 employed_data <- clean_survey_data[clean_survey_data$employment_status == "Employed", ]
-  
+
 # Run knn imputatiom
 
 knn_employed_impute <- knn_impute(
@@ -701,5 +681,4 @@ knn_data_custom$hours_worked_away_7d[employed_rows] <-
 # Copy the imputation flag back into the main dataset
 knn_data_custom$hours_worked_away_7d_imputed[employed_rows] <-
   knn_employed_impute$hours_worked_away_7d_imputed
-
 ```

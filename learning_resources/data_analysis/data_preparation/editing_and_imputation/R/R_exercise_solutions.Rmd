@@ -44,8 +44,8 @@ library(here)
 # Load in data
 # Use here::here() to construct paths, do not setwd()
 here::here()
-survey_data <- read_csv(here::here("Data","unclean_data.csv"))
-clean_survey_data <- read_csv(here::here("Data","cleaned_data.csv"))
+survey_data <- read_csv(here::here("Data", "unclean_data.csv"))
+clean_survey_data <- read_csv(here::here("Data", "cleaned_data.csv"))
 ```
 
 # Preparing and editing code
@@ -63,7 +63,6 @@ clean_survey_data <- read_csv(here::here("Data","cleaned_data.csv"))
 
 
 ```{r}
-
 # First run the code in preparation_and_editing_code.Rmd to get the survey_data_unique dataset.
 
 # Set the rule where days_unable_28d should be non-negative and less than and equal to 28
@@ -75,37 +74,37 @@ days_unable_edit_rule <- editrules::editset(c("days_unable_28d >=0", "days_unabl
 days_unable_edit_rule
 
 
-# Check if the rules are violated 
+# Check if the rules are violated
 
 violate <- editrules::violatedEdits(days_unable_edit_rule, dat = survey_data_unique)
 
 # Display first 6 rows
 
-violate[1:6,]
+violate[1:6, ]
 
 
-# Convert violate to a dataframe 
+# Convert violate to a dataframe
 
 violate_data <- data.frame(violate)
 
 # Filter the rows where either of the edit rules have been violated
 # Once you create a data frame you can see the column names by using $ sign
 
-violate_data |> 
-dplyr::filter(num1 == TRUE | num2 == TRUE)
+violate_data |>
+  dplyr::filter(num1 == TRUE | num2 == TRUE)
 ```
 ```{r}
 # select records 145 and 376 record from the survey_data and the days_unable_28d column
 
-survey_data_unique[c(145,376),9]
+survey_data_unique[c(145, 376), 9]
 ```
 ```{r}
-# Specify the rule and the correction 
+# Specify the rule and the correction
 # Since the restriction is that days_unable_28d should be non-negative and less than and equal to 28
 # specify the rule that wherever days_unable_28d gain is greater than 28, divide it by 10
 
-corr_rules <- deducorrect::correctionRules(expression(if(days_unable_28d > 28) {
-      days_unable_28d <- days_unable_28d/10
+corr_rules <- deducorrect::correctionRules(expression(if (days_unable_28d > 28) {
+  days_unable_28d <- days_unable_28d / 10
 }))
 
 # Apply simple replacement rules to a data.frame.
@@ -115,10 +114,9 @@ corr <- deducorrect::correctWithRules(rules = corr_rules, dat = survey_data_uniq
 # list of alterations
 
 corr$corrections
-
 ```
 
-# Imputation 
+# Imputation
 
 ## Mean imputation exercise
 
@@ -136,20 +134,20 @@ set.seed(1)
 hours_worked_away_7d_flag <- ifelse(is.na(clean_survey_data$hours_worked_away_7d), TRUE, FALSE)
 
 # Perform mean imputation using MICE
-mean_impute <- mice(clean_survey_data, method = 'mean', m = 1, maxit = 1)
+mean_impute <- mice(clean_survey_data, method = "mean", m = 1, maxit = 1)
 
 # Store imputed data using complete() function
-mean_data_solution <- mice::complete(mean_impute) 
+mean_data_solution <- mice::complete(mean_impute)
 
 # Add the imputation flags
 mean_data_solution$hours_worked_away_7d_flag <- hours_worked_away_7d_flag
 
 
-# Standard deviation of hours_worked_away_7d for original data 
+# Standard deviation of hours_worked_away_7d for original data
 
 sd(clean_survey_data$hours_worked_away_7d, na.rm = TRUE)
 
-# Standard deviation of hours_worked_away_7d for imputed data 
+# Standard deviation of hours_worked_away_7d for imputed data
 
 sd(mean_data_solution$hours_worked_away_7d, na.rm = TRUE)
 ```
@@ -166,57 +164,56 @@ set.seed(1)
 
 # Create a shorter data with 10 rows and all columns
 
-shorter_data <- clean_survey_data[1:10,]
+shorter_data <- clean_survey_data[1:10, ]
 
 # Using hotdeck function in VIM package to carry out random hot deck imputation on general_health
 # Sex as domain variable
-VIM::hotdeck(data = shorter_data, variable = "general_health", domain_var = "sex" )
+VIM::hotdeck(data = shorter_data, variable = "general_health", domain_var = "sex")
 ```
 
-Here the potential imputed values could be 'Fair, 'Good' or 'Very Good'. 
+Here the potential imputed values could be 'Fair, 'Good' or 'Very Good'.
 
 ## Sequential hot deck exercise
 
 1. Carry out sequential hot deck imputation to impute the missing value in the general_health variable for the fifth person in the shorter data using the matching variables age_group while ordering the ethnic_group column. Remember shorter data contains the first 10 observations from the clean_survey_data data set.
 
 ```{r}
-
 # Create a shorter data with 10 rows and all columns
 
-shorter_data <- clean_survey_data[1:10,]
+shorter_data <- clean_survey_data[1:10, ]
 
 # Define age_group variable
 shorter_data <- shorter_data |>
   mutate(age_group = case_when(
-      age >= 18 & age <= 34 ~ "18-34",
-      age >= 35 & age <= 49 ~ "35-49",
-      age >= 50 & age <= 64 ~ "50-64",
-      age >= 65 & age <= 79 ~ "65-79",
-      age >= 80             ~ "80+",
-      TRUE                  ~ NA_character_
-    )
-  )
+    age >= 18 & age <= 34 ~ "18-34",
+    age >= 35 & age <= 49 ~ "35-49",
+    age >= 50 & age <= 64 ~ "50-64",
+    age >= 65 & age <= 79 ~ "65-79",
+    age >= 80 ~ "80+",
+    TRUE ~ NA_character_
+  ))
 ```
 
 ```{r}
-
 # Using hotdeck function in VIM package to carry out random hot deck imputation on general_health
 # age_group as domain variable and employment_status as order variable
-VIM::hotdeck(data = shorter_data, variable = "general_health", 
-             domain_var = "age_group",
-             ord_var = "employment_status")
+VIM::hotdeck(
+  data = shorter_data, variable = "general_health",
+  domain_var = "age_group",
+  ord_var = "employment_status"
+)
 ```
 
 ```{r}
-# Arranging employment_status column in ascending order 
+# Arranging employment_status column in ascending order
 
-shorter_data |> 
+shorter_data |>
   dplyr::arrange(employment_status)
 ```
 
 Therefore, the donor is P0002 and the imputed value is "Good".
 
-## KNN Exercise 
+## KNN Exercise
 
 1. Impute the missing value in the hours_worked_away_7d variable for the fifth person using K-Nearest Neighbours. Because all of the missing hours_worked_away_7d values in the dataset are among employed people, restrict the donor pool first to employed respondents only. Then use the 5 closest donors for kNN, and use days_unable_28d and sex as distance variables.
 
@@ -227,18 +224,19 @@ set.seed(1)
 employed_data <- clean_survey_data |>
   dplyr::filter(employment_status == "Employed")
 
-# Using KNN function in VIM package 
+# Using KNN function in VIM package
 # k is the number of nearest neighbour donors used
 
-knn_imputation_cont <- VIM::kNN(data = employed_data, variable = "hours_worked_away_7d", k = 5,
-                                dist_var = c("days_unable_28d", "sex"))
+knn_imputation_cont <- VIM::kNN(
+  data = employed_data, variable = "hours_worked_away_7d", k = 5,
+  dist_var = c("days_unable_28d", "sex")
+)
 
 
 # Display results
 
-knn_imputation_cont |> 
-   dplyr::select("hours_worked_away_7d", everything()) |> 
-   head()
-
+knn_imputation_cont |>
+  dplyr::select("hours_worked_away_7d", everything()) |>
+  head()
 ```
 The imputed value in the hours_worked_away_7d column is chosen randomly using 5 closest donors.
