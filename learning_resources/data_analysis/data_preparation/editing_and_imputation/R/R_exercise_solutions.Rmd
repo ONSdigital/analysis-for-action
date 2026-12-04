@@ -43,9 +43,17 @@ library(here)
 
 # Load in data
 # Use here::here() to construct paths, do not setwd()
-here::here()
-survey_data <- read_csv(here::here("Data", "unclean_data.csv"))
-clean_survey_data <- read_csv(here::here("Data", "cleaned_data.csv"))
+e_and_i_data_path <- here::here(
+  "learning_resources",
+  "data",
+  "editing_and_imputation"
+)
+survey_data <- read_csv(
+  here::here(e_and_i_data_path, "unclean_data.csv")
+)
+clean_survey_data <- read_csv(
+  here::here(e_and_i_data_path, "cleaned_data.csv")
+)
 ```
 
 # Preparing and editing code

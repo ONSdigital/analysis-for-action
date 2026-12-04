@@ -46,8 +46,14 @@ library(here)
 
 # Load in data
 # Use here::here() to construct paths, do not setwd()
-here::here()
-survey_data <- read_csv(here::here("Data", "unclean_data.csv"))
+e_and_i_data_path <- here::here(
+  "learning_resources",
+  "data",
+  "editing_and_imputation"
+)
+survey_data <- read_csv(
+  here::here(e_and_i_data_path, "unclean_data.csv")
+)
 ```
 
 The first sections of this code will look at the pandemic_survey_data.csv file and conduct data editing and cleaning. The latter sections will use pandemic_survey_clean.csv to demonstrate model and donor based imputation methods.
