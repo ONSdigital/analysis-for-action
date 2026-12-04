@@ -7,7 +7,7 @@ output: html_document
 ## Preparation and editing - code examples
 
 The following code relates to the **Review, select and amend** section of the
-**Editing and Imputation** learning resource on the [Analysis for Action]([PLACEHOLDER])
+**Editing and Imputation** learning resource on the [Analysis for Action](https://analysisforaction.org/learning-resources/data-analysis/data-preparation/editing-and-imputation/)
 platform.
 
 This course does not cover the theory of any of the methods specified. The theory of these methods are covered in the Introduction to Editing and Imputation learning resource. Additionally, this course provides an introduction to using editing and imputation methods in R. It does not teach the best method to use and when, as this is very dependent upon the dataset you are using. Instead, it only shows how different methods can be used in R.
