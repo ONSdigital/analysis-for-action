@@ -417,6 +417,8 @@ The code examples so far have used established software packages to carry out co
 
 The following examples demonstrate how some of the methods introduced above could be implemented using custom functions. These examples are intended to help you understand what is happening behind the scenes when an imputation method is applied. In a real world scenario, these functions can be tailored more specifically based upon the dataset and specific imputation requirements.
 
+> **Note:** These are learning examples. When developing your own functions, consider your data and use case.
+
 ## Mean imputation
 
 ```{r}
@@ -432,6 +434,11 @@ The following examples demonstrate how some of the methods introduced above coul
 #' @return A data frame containing the imputed values and an imputation
 #'   flag.
 #'
+#' @details Use numeric columns or numbers stored as text, not factors.
+#'   Non-numeric text becomes NA with a warning; factors become internal
+#'   integer codes. Unknown column names cause an error, and no observed
+#'   values gives a NaN mean.
+#'
 #' @examples
 #' mean_data <- mean_impute(
 #'   df = clean_survey_data,
@@ -439,6 +446,15 @@ The following examples demonstrate how some of the methods introduced above coul
 #' )
 #'
 mean_impute <- function(df, variables) {
+  missing_variables <- setdiff(variables, names(df))
+
+  if (length(missing_variables) > 0) {
+    stop(
+      "These variables were not found in the data: ",
+      paste(missing_variables, collapse = ", ")
+    )
+  }
+
   for (variable in variables) {
     # Convert to numeric
     df[[variable]] <- as.numeric(df[[variable]])
@@ -480,6 +496,10 @@ mean_data_custom <- mean_impute(clean_survey_data, c("age", "hours_worked_away_7
 #' @param stochastic If TRUE, adds a randomly sampled residual to each prediction.
 #'
 #' @return A data frame containing the imputed values and imputation flag.
+#'
+#' @details Flags indicate originally missing values, not successful imputation;
+#'   missing predictors can leave flagged values missing. Negative predictions
+#'   are set to zero for the working-hours example, which may not suit other uses.
 #'
 #' @examples
 #' reg_data <- reg_impute(
