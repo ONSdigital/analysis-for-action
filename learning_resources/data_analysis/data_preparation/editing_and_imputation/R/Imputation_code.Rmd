@@ -37,7 +37,6 @@ library(mice)
 library(here)
 
 # Load in data
-# Use here::here() to construct paths, do not setwd()
 e_and_i_data_path <- here::here(
   "learning_resources",
   "data",
@@ -54,7 +53,7 @@ Model-based imputation is the approximation of missing values using assumptions 
 which includes mean and median imputation. Or using assumptions about the relationship between variables or units,
 which includes ratio and regression imputation.
 
-This code will cover one of the most common model-based imputation methods  - mean imputation.
+This code will cover one of the most common model-based imputation methods - mean imputation.
 
 ## Mean imputation
 
@@ -76,6 +75,8 @@ age_imputed <- ifelse(is.na(clean_survey_data$age), TRUE, FALSE)
 # method used is "mean" and m = 1 means single imputation
 # maxit is a scalar giving the number of iterations (default is 5)
 mean_impute <- mice(clean_survey_data, method = "mean", m = 1, maxit = 1)
+
+head(mean_impute$data)
 ```
 
 The mice package imputes the missing values in all variables. However in this case, “mean” imputation can only be used for numerical data, therefore the package has only imputed numerical variables, in this case 'age' and 'hours_worked_away_7d'.
@@ -114,7 +115,7 @@ summary(clean_survey_data$age)
 
 summary(mean_data$age)
 ```
-Comparing the original and imputed data shows that the median age is lower in the imputed data than the original data, but all other values have stayed the same.
+Comparing the original and imputed data shows that the median age is lower in the imputed data than the original data, but all other values have stayed the same in this example.
 
 
 ### Exercise
