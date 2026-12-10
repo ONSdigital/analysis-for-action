@@ -1,0 +1,11 @@
+﻿Variable,Description,Type,Valid values / range
+person_id,Unique identifier for each person in the dataset.,Character,"P followed by a four-digit number, e.g. P0001"
+age,Age of the respondent in completed years.,Integer,18 to 80; missing values permitted
+sex,Sex of the respondent.,Categorical,"Male, Female"
+ethnic_group,Respondent's broad ethnic group.,Categorical,"White; Asian or Asian British; Black, Black British, Caribbean or African; Mixed or multiple ethnic groups; Other ethnic group"
+region,Region of England in which the respondent lives.,Categorical,North East; North West; Yorkshire and The Humber; East Midlands; West Midlands; East of England; London; South East; South West
+employment_status,Respondent's employment status.,Categorical,Employed; Unemployed; Retired; Student; Economically inactive
+general_health,Respondent's self-reported general health.,Ordinal categorical,Very good; Good; Fair; Bad; Very bad; missing values permitted
+vaccination_status,Number of vaccination doses received by the respondent.,Ordinal categorical,0 doses; 1 dose; 2 doses; 3+ doses; missing values permitted
+days_unable_28d,Number of days in the previous 28 days that the respondent was unable to carry out their usual activities.,Integer,0 to 28
+hours_worked_away_7d,Number of hours the respondent worked away from home during the previous week.,Integer,0 or greater; missing values permitted. Primarily applicable to employed respondents.

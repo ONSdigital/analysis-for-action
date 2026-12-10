@@ -1,0 +1,383 @@
+---
+title: "Editing and Imputation"
+output: html_document
+---
+
+# Introduction
+## Preparation and editing - code examples
+
+The following code relates to the **Review, select and amend** section of the
+**Editing and Imputation** learning resource on the [Analysis for Action](https://analysisforaction.org/learning-resources/data-analysis/data-preparation/editing-and-imputation/)
+platform.
+
+This course does not cover the theory of any of the methods specified. The theory of these methods are covered in the Introduction to Editing and Imputation learning resource. Additionally, this course provides an introduction to using editing and imputation methods in R. It does not teach the best method to use and when, as this is very dependent upon the dataset you are using. Instead, it only shows how different methods can be used in R.
+
+
+## Troubleshooting
+
+If you encounter any issues running the code snippets, consider the following
+troubleshooting steps:
+- Ensure you have followed the setup instructions in the
+[README.md](../README.md) file including `install.packages()` for
+required packages.
+- Run code from top to bottom to ensure all dependencies are met.
+- Restart your R session and clear all outputs.
+
+# Packages and data
+
+Before running the code snippets, ensure you have:
+- followed the setup instructions in the [README.md](README.md) file,
+- install the required packages
+- run the code block below.
+
+
+```{r setup, message=FALSE}
+# Load in the following packages
+
+library(tidyverse)
+library(editrules)
+library(deducorrect)
+library(VIM)
+library(mice)
+library(lattice)
+library(lme4)
+library(igraph)
+library(here)
+
+# Load in data
+# Use here::here() to construct paths, do not setwd()
+e_and_i_data_path <- here::here(
+  "learning_resources",
+  "data",
+  "editing_and_imputation"
+)
+survey_data <- read_csv(
+  here::here(e_and_i_data_path, "unclean_data.csv")
+)
+```
+
+The first sections of this code will look at the pandemic_survey_data.csv file and conduct data editing and cleaning. The latter sections will use pandemic_survey_clean.csv to demonstrate model and donor based imputation methods.
+
+## Understanding the data
+
+First take a look at the structure of the data set and the first 10 observations.
+
+```{r}
+# Use dplyr::glimpse() function to look at the structure of the data set
+
+dplyr::glimpse(survey_data)
+
+
+# Look at first 10 observations of survey_data data set
+
+head(survey_data, n = 10)
+```
+
+The survey_data contains the fictional questionnaire data from a respiratory pandemic questionnaire. The data set contains 842 observations and 10 variables.
+
+# Reviewing and editing the data
+
+Reviewing data and editing it aims to improve the quality and accuracy of data. In this section, data entry, identifying missing values, standardising variables and removing duplicates is covered.
+
+
+## Data entry
+
+This stage involves quality assurance of micro data to identify and resolve obvious, known issues such as duplicate records, incorrect formatting, identifying missing values and looking for invalid values.
+
+
+## Identifying missing values
+
+```{r}
+# Look at all the unique values by each variable
+
+sapply(survey_data, function(x) unique(x))
+```
+
+As you can see, there are some invalid values in the data set and also places where there are typos. For example, the variables 'general_health' and 'vaccination_status' have '*' and '-' values. In R, only NA is represented as a missing value, so these values need to be addressed.
+
+``` {r}
+# Assign all missing values to NA
+
+survey_data <- survey_data |>
+  mutate(across(where(is.character), ~ replace(.x, trimws(.x) %in% c("*", "", "-", "NA"), NA)))
+
+# Preserve the original data
+original_survey_data <- survey_data
+
+# Remove leading and trailing spaces and reduce repeated internal spaces to a single space.
+survey_data <- survey_data |>
+  mutate(across(where(is.character), ~ na_if(str_squish(.x), "")))
+```
+
+Now, look at the unique values of the vaccination_status and general_health variables to double-check the results.
+
+```{r}
+unique(survey_data$vaccination_status)
+unique(survey_data$general_health)
+```
+
+## Standardising variables
+
+As you can see above, the vaccination_status and general_health variables include variations of the same answer. Here, it is important to standardise the variables so that the values are presented consistently across the dataset. This will reduce issues later in the analysis caused by formatting or spelling inconsistencies.
+```{r}
+# Standardising age variable
+
+survey_data_standardised <- survey_data |>
+  mutate(
+    # Correct where a number written entirely as text
+    age = case_when(
+      str_to_lower(as.character(age)) == "twenty nine" ~ "29",
+      TRUE ~ as.character(age)
+    ),
+
+    # Extract the numeric part of entries such as "45 years"
+    age = readr::parse_number(age),
+
+    # Store age as an integer
+    age = as.integer(age)
+  )
+
+# Standardising sex variable
+survey_data_standardised <- survey_data_standardised |>
+  mutate(
+    sex = str_squish(sex),
+    sex = str_to_lower(sex),
+    sex = case_when(
+      sex %in% c("female", "f") ~ "Female",
+      sex %in% c("male", "m") ~ "Male",
+      TRUE ~ NA_character_
+    )
+  )
+
+# Standardising vaccination_status variable
+survey_data_standardised <- survey_data_standardised |>
+  mutate(
+    vaccination_status = str_squish(vaccination_status),
+    vaccination_status = str_to_lower(vaccination_status),
+    vaccination_status = case_when(
+      vaccination_status %in%
+        c("0", "0 dose", "0 doses", "none") ~ "0 doses",
+      vaccination_status %in%
+        c("1", "1 dose", "1 doses") ~ "1 dose",
+      vaccination_status %in%
+        c("2", "2 dose", "2 doses") ~ "2 doses",
+      vaccination_status %in%
+        c("3", "3 dose", "3 doses", "3+ doses", "three doses") ~ "3+ doses",
+      TRUE ~ NA_character_
+    )
+  )
+
+# Standardising general_health variable
+survey_data_standardised <- survey_data_standardised |>
+  mutate(
+    general_health = str_squish(general_health),
+    general_health = str_to_lower(general_health),
+    general_health = case_when(
+      general_health == "very good" ~ "Very good",
+      general_health == "good" ~ "Good",
+      general_health == "fair" ~ "Fair",
+      general_health == "bad" ~ "Bad",
+      general_health == "very bad" ~ "Very bad",
+      TRUE ~ NA_character_
+    ),
+  )
+```
+
+```{r}
+# Double check the results
+
+sapply(survey_data_standardised, function(x) unique(x))
+```
+## Find and remove any duplicates
+
+```{r}
+# Show the repeat entries
+
+survey_data_standardised[duplicated(survey_data_standardised), ]
+
+# Keep only distinct data entries
+
+survey_data_unique <- distinct(survey_data_standardised)
+```
+Here, there is one duplicate entry in the data, which has now been removed. The decision to keep or remove duplicate rows depends on the data set you are using. As this data set contains unique IDs for individuals, it is clear to see that a row has been duplicated and therefore it can be removed. However, there may be cases when you choose to keep the duplicated rows when there are not unique IDs, because it could be possible for two or more individuals to have all the same information across all variables. This requires discussion within your team and further research.
+
+
+# Missing values and missingness pattern
+
+Knowing where values are missing and the pattern of missingness can help you to better understand your data, its completeness and is also important to consider for imputation.
+
+
+You can use the md.pattern() function in the mice package to calculate the frequencies of the missing data patterns as shown below:
+
+```{r}
+# Understand the missing value pattern
+
+mice::md.pattern(survey_data_unique, plot = FALSE)
+```
+The output can be understood as follows: 1 and 0 under each variable represent their presence and missing state respectively. The numbers before the first variable (700,47,37,2,32,2,3,17,1) represent the number of rows. For example, 700 samples are complete, there are 47 samples where general_health is missing and all other values are present. Similarly, there are 37 samples where hours_worked_away_7d is missing and all other values are present. Also, there are 2 samples where general_health and hours_worked_away_7d are missing but all others are present.
+
+The bottom row provides the number of missing entries per variable and the total number of missing cells. In this case, only 4 columns have missing values i.e. 18 missing values in age, 37 missing values in vaccination_status, 43 in hours_worked_away_7d and 51 missing values in general_health column.
+
+## Visualising missing values
+
+A perhaps more helpful visual representation can be obtained using the VIM package as follows:
+
+```{r}
+# Understand the missing value pattern
+
+mice::md.pattern(survey_data_unique, plot = FALSE)
+
+
+# Plot the missing values
+# col is a vector giving the colours to be used for observed and missing
+# numbers give the proportion or frequencies of the different combinations
+# sortVars variables should be sorted by the number of missing values
+# labels on the x-axis
+# cex.axis is the character expansion factor to be used for the axis annotation
+# gap is a numeric value giving the distance between the two plots in margin lines
+# ylab are the labels on the y-axis
+
+
+VIM::aggr(survey_data_unique,
+  col = mice::mdc(1:2), numbers = TRUE, sortVars = TRUE,
+  labels = names(data), cex.axis = 0.7, gap = 1, oma = c(8, 5, 3, 3),
+  ylab = c("Proportion of missingness", "Missingness Pattern")
+)
+```
+
+The pink colour shows the missing values while the blue shows the present values. The plot helps us understanding that  83.2% (1dp) of the samples are not missing any information, 5.6% (1dp) of samples are missing the general_health value while other values are present, 0.12% of samples are missing the hours_worked_away_7d and age values while other values are present, and the remaining ones show other missing patterns.
+
+You can also find all rows which have missing values as shown below:
+
+```{r}
+# complete case returns a logical vector indicating which cases are complete, i.e., have no missing values
+# instead, use ! which acts as a negator so it will return a logical vector where cases are not complete
+# select all columns by leaving space after the comma
+
+missing_values <- survey_data_unique[!complete.cases(survey_data_unique), ]
+
+
+# First six rows with missing value
+
+head(x = missing_values)
+```
+
+These are all records with at least one missing value. The imputation lesson
+explores ways of replacing those values; missingness alone does not tell us
+which method is appropriate.
+
+
+# Automatic editing
+
+In a real-life data set, there are simple errors that need to be treated automatically.
+For example, a persons age cannot be negative and an under-aged person cannot have a drivers license. Such knowledge can be expressed as rules or constraints.
+In data editing literature these rules are referred to as edit rules or edits, in short. The editrules package can be used to define rules on categorical, numerical or mixed-type data sets which each record must obey.
+Automatic editing can be an easy way to improve data quality, but you must be confident that your assumptions are correct, otherwise your automatic corrections could introduce more error.
+
+
+In this example, some restrictions are set on the 'hours_worked_away_7d' column. Since there are only 168 hours in a week, there should be no values greater than this in this column. This value should also be non-negative, therefore this restriction will be set too.
+
+```{r}
+# Hours worked away --------
+
+# Set the rule where hours worked away should be non-negative and less than and equal to 168 (7 x 24 hours)
+
+hours_worked_edit_rule <- editrules::editset(c("hours_worked_away_7d >=0", "hours_worked_away_7d <= 168"))
+
+# Check if the rules are violated
+# the function returns a matrix
+
+edits_violated <- editrules::violatedEdits(hours_worked_edit_rule, dat = survey_data_unique)
+
+# Display the first 6 rows
+
+edits_violated[1:6, ]
+```
+The function violatedEdits() returns a matrix edits_violated.
+
+The first column shows the records (rows). The second column num1 (hours_worked_away_7d >=0) shows that five values are FALSE, meaning that the rule of hours_worked_away_7d being positive has not been violated (hours_worked_away_7d column has positive values for records 1-4 and 6). Record 5 shows as NA as this value is missing.
+The second column num2 (hours_worked_away_7d <= 168) shows that the fourth record violates the rule because the logical value is TRUE, suggesting that the value of the hours_worked_away_7d for the fourth person is greater than 168. This can be checked:
+
+```{r}
+# Filter the 4th person in the data set
+
+survey_data_unique[4, ]
+```
+Indeed, it is 280.
+
+However, to check all rows where the rules have been violated, you have to convert the edits_violated to a data frame and filter the rows where the edit rules have been violated.
+
+
+```{r}
+# Convert the variable to a data frame
+
+violated_data <- data.frame(edits_violated)
+
+# Filter the rows where either of the edit rules have been violated
+# once you create a data frame you can see the column names by using $ sign
+
+violated_data |>
+  dplyr::filter(num1 == TRUE | num2 == TRUE)
+```
+
+As you saw before, the second column num2 (hours_worked_away_7d <= 168) shows that record number 4 violates the rule, in addition to record 119.
+
+Take a look at both of these rows.
+
+```{r}
+# Filter the 4th and 119th person in the data set
+
+survey_data_unique[c(4, 119), ]
+```
+
+As you can see the value is 280 (instead of 28) for person number 4 and 420 (instead of 42) for person 119.
+Here, the assumption will be made that the person made a typing error where the value should be 28 and 42 respectively.
+The package deducorrect can be used here, as this package fixes inconsistent observations by altering invalid values in the record based on information from valid values.
+
+```{r}
+# Specify the rule and the correction
+
+correction_rules <- deducorrect::correctionRules(expression(if (!is.na(hours_worked_away_7d) &&
+  hours_worked_away_7d > 168) {
+  hours_worked_away_7d <- hours_worked_away_7d / 10
+}))
+
+# Apply simple replacement rules to a data.frame
+
+correction <- deducorrect::correctWithRules(rules = correction_rules, dat = survey_data_unique, strict = TRUE)
+
+# list of alterations
+
+correction$corrections
+```
+
+As you can see the previous values of 280 and 420 have been corrected to 28 and 42 respectively. Now, look at the altered data.
+
+```{r}
+# list with altered data
+
+correction$corrected
+```
+
+The altered data has the correct hours_worked_away_7d values now.
+
+```{r}
+# Save the corrected data as a new dataset
+survey_data_corrected <- correction$corrected
+```
+
+## Exercise
+
+1. Set a restriction on the days_unable_28d column in survey_data_unique, where the column should have non-negative values and less than and equal to 28.
+
+2. Using survey_data_unique, check if the rules have been violated and assign it to variable violate.
+
+3. Convert violate to a dataframe using data.frame() function.
+
+4. Filter the rows where either of the edit rules have been violated.
+
+5. Do the correction using the deducorrect package (Hint: the correction will be that wherever the days_unable_28d is greater than 28, divide it by 10).
+
+Solutions for the exercises can be found in R_exercise_solutions.Rmd.
+
+Once this exercise has been completed, your final dataset should match with cleaned_data.csv. This data will be used within the Imputation code.
