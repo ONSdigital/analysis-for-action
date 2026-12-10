@@ -19,16 +19,17 @@ The folder contains the following key components:
 └── Python/
     ├── Preparation_and_editing_code.ipynb  [To be developed]
     └── Imputation_code.ipynb               [To be developed]
+    └── python_exercise_solutions.ipynb     [To be developed]
 ```
 
 The code examples for this unit can be found in the `python` and `R` folders within this unit's directory. Both folders contain the same set of example files, but in different programming languages. Choose the appropriate folder based on your preferred programming language.
 
 ## Contents
-- Preparation_and_editing: [add a brief description of what this file contains]
+- Preparation_and_editing: inspect, standardise, deduplicate and validate the survey data, then apply auditable corrections
 [Python](../python/Preparation_and_editing.ipynb), [R](../R/Preparation_and_editing.Rmd)
-- Imputation_code: [add a brief description of what this file contains]
+- Imputation_code: explore mean, deterministic/stochastic regression, random/sequential hot deck and mixed-type Gower KNN imputation, including custom functions and flags.
 [Python](../python/Imputation_code.ipynb), [R](../R/Imputation_code.Rmd)
-- exercise_solutions: [add a brief description of what this file contains]
+- exercise_solutions: worked solutions and a full comparison of the cleaned data against the supplied reference
 [Python](../python/python_exercise_solutions.ipynb), [R](../R/R_exercise_solutions.Rmd)
 
 ## Running Python Code examples
