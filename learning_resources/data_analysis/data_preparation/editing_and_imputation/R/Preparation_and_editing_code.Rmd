@@ -73,7 +73,7 @@ dplyr::glimpse(survey_data)
 head(survey_data, n = 10)
 ```
 
-The survey_data contains the fictional questionnaire data from a respiratory pandemic questionnaire. The data set contains 841 observations and 10 variables.
+The survey_data contains the fictional questionnaire data from a respiratory pandemic questionnaire. The data set contains 842 observations and 10 variables.
 
 # Reviewing and editing the data
 
@@ -131,7 +131,7 @@ survey_data_standardised <- survey_data |>
     ),
 
     # Extract the numeric part of entries such as "45 years"
-    age = parse_number(age),
+    age = readr::parse_number(age),
 
     # Store age as an integer
     age = as.integer(age)
@@ -262,7 +262,9 @@ missing_values <- survey_data_unique[!complete.cases(survey_data_unique), ]
 head(x = missing_values)
 ```
 
-As you can see, this approach provides all the rows with the missing value e.g. the first person has a missing general_health value. These values can be impute using the information provided in the imputation code.
+These are all records with at least one missing value. The imputation lesson
+explores ways of replacing those values; missingness alone does not tell us
+which method is appropriate.
 
 
 # Automatic editing
@@ -297,7 +299,7 @@ The first column shows the records (rows). The second column num1 (hours_worked_
 The second column num2 (hours_worked_away_7d <= 168) shows that the fourth record violates the rule because the logical value is TRUE, suggesting that the value of the hours_worked_away_7d for the fourth person is greater than 168. This can be checked:
 
 ```{r}
-# Filter the 6th person in the data set
+# Filter the 4th person in the data set
 
 survey_data_unique[4, ]
 ```
