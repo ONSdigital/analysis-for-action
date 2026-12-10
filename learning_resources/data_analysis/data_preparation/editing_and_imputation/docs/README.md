@@ -16,19 +16,20 @@ The folder contains the following key components:
 │   ├── Imputation_code.Rmd
 │   └── R_exercise_solutions.Rmd
 │
-└── Python/
-    ├── Preparation_and_editing_code.ipynb  [To be developed]
-    └── Imputation_code.ipynb               [To be developed]
+└── python/
+    ├── Preparation_and_editing.ipynb
+    ├── Imputation_code.ipynb
+    └── python_exercise_solutions.ipynb
 ```
 
 The code examples for this unit can be found in the `python` and `R` folders within this unit's directory. Both folders contain the same set of example files, but in different programming languages. Choose the appropriate folder based on your preferred programming language.
 
 ## Contents
-- Preparation_and_editing: [add a brief description of what this file contains]
-[Python](../python/Preparation_and_editing.ipynb), [R](../R/Preparation_and_editing.Rmd)
-- Imputation_code: [add a brief description of what this file contains]
+- Preparation_and_editing: inspect, standardise, deduplicate and validate the survey data, then apply auditable corrections.
+[Python](../python/Preparation_and_editing.ipynb), [R](../R/Preparation_and_editing_code.Rmd)
+- Imputation_code: explore mean, deterministic/stochastic regression, random/sequential hot deck and mixed-type Gower KNN imputation, including custom functions and flags.
 [Python](../python/Imputation_code.ipynb), [R](../R/Imputation_code.Rmd)
-- exercise_solutions: [add a brief description of what this file contains]
+- exercise_solutions: worked solutions and a full comparison of the cleaned data against the supplied reference.
 [Python](../python/python_exercise_solutions.ipynb), [R](../R/R_exercise_solutions.Rmd)
 
 ## Running Python Code examples
@@ -41,7 +42,7 @@ To run the Python code examples, follow these steps:
 
 ## Running R Code examples
 To run the R code examples, follow these steps:
-1. Ensure you have followed the setup instructions in the [README.md](../../../README.md) file to configure your R environment.
+1. Ensure you have followed the [repository R setup](../../../../../README.md#r-setup) to configure your R environment.
 2. Navigate to the `learning_resources/data_analysis/data_preparation/editing_and_imputation/R/` directory.
 3. Choose and open the desired R Markdown file located in this folder using RStudio.
 4. Either:
